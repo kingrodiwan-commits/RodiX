@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>RodiX Messenger</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080808;color:#fff;min-height:100vh}
+:root{--gold:#d6ad45;--card:#151515;--border:#292929;--muted:#888}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#app{max-width:1100px;margin:auto;min-height:100vh}
+.gold{color:var(--gold)}
+header{height:75px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#0b0b0b;position:sticky;top:0;z-index:5}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.header-actions{display:flex;gap:12px;align-items:center}
+.icon-btn{background:var(--card);border:1px solid var(--border);color:white;padding:11px 14px;border-radius:12px}
+.avatar{width:45px;height:45px;border-radius:50%;background:#3b3018;color:var(--gold);display:grid;place-items:center;font-weight:bold;font-size:18px}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 75px)}
+.sidebar{padding:25px 15px;border-right:1px solid var(--border);background:#0c0c0c}
+.user-card{display:flex;gap:12px;align-items:center;padding:15px;background:var(--card);border-radius:15px;margin-bottom:30px}
+.user-name{font-weight:bold}
+.small{font-size:12px;color:var(--muted);margin-top:5px}
+.nav{display:flex;flex-direction:column;gap:8px}
+.nav button{padding:15px;background:transparent;border:0;border-radius:10px;color:#aaa;text-align:left;font-size:15px}
+.nav button.active,.nav button:hover{background:#292111;color:var(--gold)}
+.main{padding:25px;min-width:0}
+.page-title{font-size:26px;font-weight:700;margin-bottom:7px}
+.page-subtitle{color:var(--muted);font-size:13px;margin-bottom:25px}
+.search{width:100%;padding:15px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:white;outline:none;margin-bottom:20px}
+.chat-list{display:flex;flex-direction:column}
+.chat-item{display:flex;align-items:center;gap:14px;padding:17px 5px;border-bottom:1px solid var(--border);cursor:pointer}
+.chat-item:hover{background:#151515}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-weight:bold;font-size:15px}
+.chat-message{font-size:13px;color:var(--muted);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time{font-size:11px;color:var(--muted)}
+.primary{background:var(--gold);color:#090909;border:0;border-radius:10px;padding:14px 20px;font-weight:bold}
+.secondary{background:var(--card);border:1px solid var(--border);color:white;padding:13px 17px;border-radius:10px}
+.empty{text-align:center;padding:70px 15px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:15px}
+.bottom-nav{display:none}
+.chat-screen{display:flex;flex-direction:column;height:calc(100vh - 130px)}
+.chat-top{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid var(--border)}
+.back{color:var(--gold);border:0;background:none;font-size:20px}
+.chat-messages{flex:1;overflow-y:auto;padding:20px 0;display:flex;flex-direction:column;gap:12px}
+.bubble{padding:13px 16px;border-radius:15px;background:#202020;max-width:75%;align-self:flex-start;overflow-wrap:anywhere}
+.bubble.mine{background:#3a2e13;align-self:flex-end}
+.composer{display:flex;gap:10px;padding-top:15px;border-top:1px solid var(--border)}
+.composer input{flex:1;min-width:0;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:white;outline:none}
+.field{margin:14px 0}
+.field label{display:block;color:#aaa;font-size:13px;margin-bottom:8px}
+.field input{width:100%;padding:15px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:white;outline:none}
+.profile-box{background:var(--card);border:1px solid var(--border);padding:25px;border-radius:15px;margin-top:20px}
+.profile-box p{margin:15px 0;color:#aaa;font-size:14px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:430px;background:#101010;border:1px solid var(--border);border-radius:20px;padding:30px}
+.auth-logo{text-align:center;font-size:45px;font-weight:900;margin-bottom:8px}
+.auth-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:30px}
+.auth-card h2{font-size:23px;margin-bottom:10px}
+.auth-card .description{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.auth-card .primary{width:100%;margin-top:15px}
+.auth-foot{text-align:center;color:#666;font-size:11px;margin-top:25px}
+.notice{color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#292111;color:var(--gold);padding:13px 20px;border-radius:10px;display:none;z-index:20;max-width:90%;text-align:center}
+@media(max-width:700px){
+.layout{display:block}
+.sidebar{display:none}
+.main{padding:20px 16px 90px}
+header{height:65px;padding:0 17px}
+.logo{font-size:27px}
+.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid var(--border);justify-content:space-around;padding:10px 3px;z-index:10}
+.bottom-nav button{background:none;border:0;color:#888;font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center}
+.bottom-nav button.active{color:var(--gold)}
+.bottom-nav span{font-size:20px}
+.chat-screen{height:calc(100dvh - 160px)}
+}
+</style>
+</head>
+
+<body>
+
+<section id="auth">
+<div class="auth-card">
+<div class="auth-logo">Rodi<span class="gold">X</span></div>
+<div class="auth-sub">CONNECT WITHOUT LIMITS</div>
+
+<div id="register-form">
+<h2>Create your account</h2>
+<p class="description">Join RodiX and connect with people around the world.</p>
+<div class="field">
+<label>Your full name</label>
+<input id="name" placeholder="Enter your name">
+</div>
+<div class="field">
+<label>Personal phone number</label>
+<input id="phone" type="tel" placeholder="+256 700 000000">
+</div>
+<button class="primary" onclick="register()">CONTINUE</button>
+</div>
+
+<div id="verify-form" class="hidden">
+<h2>Verify your number</h2>
+<p class="description">A real SMS verification code is required to activate your account.</p>
+<div class="field">
+<label>Verification code</label>
+<input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+</div>
+<button class="primary" onclick="verify()">VERIFY NUMBER</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="backRegister()">BACK</button>
+<p class="notice">SMS verification is not connected in this demo. Do not enter a real OTP here.</p>
+</div>
+
+<div class="auth-foot">RODIX MESSENGER · YOUR WORLD, CONNECTED.</div>
+</div>
+</section>
+
+<div id="app" class="hidden">
+<header>
+<div class="logo">Rodi<span class="gold">X</span></div>
+<div class="header-actions">
+<button class="icon-btn" onclick="showPage('contacts')">＋</button>
+<button class="icon-btn" onclick="showPage('profile')">⚙</button>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<div class="user-card">
+<div class="avatar" id="side-avatar">R</div>
+<div><div class="user-name" id="side-name">RodiX User</div><div class="small">My account</div></div>
+</div>
+<nav class="nav">
+<button class="active" data-page="chats" onclick="showPage('chats')">◉ &nbsp; Messages</button>
+<button data-page="calls" onclick="showPage('calls')">☎ &nbsp; Calls</button>
+<button data-page="contacts" onclick="showPage('contacts')">♙ &nbsp; Contacts</button>
+<button data-page="profile" onclick="showPage('profile')">⚙ &nbsp; Settings</button>
+</nav>
+</aside>
+
+<main class="main">
+<section id="chats-page">
+<h1 class="page-title">Messages</h1>
+<p class="page-subtitle">Your conversations on RodiX.</p>
+<input class="search" id="search" placeholder="Search conversations..." oninput="renderChats()">
+<div class="chat-list" id="chat-list"></div>
+</section>
+
+<section id="calls-page" class="hidden">
+<h1 class="page-title">Calls</h1>
+<p class="page-subtitle">Your voice and video call activity.</p>
+<div class="empty"><div class="empty-icon">☎</div><h3>No calls yet</h3><p>Your call history will appear here.</p></div>
+</section>
+
+<section id="contacts-page" class="hidden">
+<h1 class="page-title">Contacts</h1>
+<p class="page-subtitle">Find and connect with people.</p>
+<input class="search" id="contact-search" placeholder="Search contacts..." oninput="renderContacts()">
+<div id="contact-list"></div>
+<button class="primary" style="margin-top:20px" onclick="addContact()">＋ Add contact</button>
+</section>
+
+<section id="profile-page" class="hidden">
+<h1 class="page-title">My profile</h1>
+<p class="page-subtitle">Manage your RodiX account.</p>
+<div class="profile-box">
+<div class="avatar" id="profile-avatar" style="width:75px;height:75px;font-size:30px">R</div>
+<h2 id="profile-name" style="margin-top:15px"></h2>
+<p id="profile-phone"></p>
+<p>Account: Demo mode</p>
+<button class="secondary" onclick="logout()">LOG OUT</button>
+</div>
+</section>
+
+<section id="conversation-page" class="hidden">
+<div class="chat-screen">
+<div class="chat-top">
+<button class="back" onclick="showPage('chats')">‹</button>
+<div class="avatar" id="chat-avatar"></div>
+<div><strong id="chat-name"></strong><div class="small" id="chat-phone"></div></div>
+</div>
+<div class="chat-messages" id="messages"></div>
+<div class="composer">
+<input id="message-input" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="primary" onclick="sendMessage()">➤</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<nav class="bottom-nav">
+<button class="active" data-page="chats" onclick="showPage('chats')"><span>◉</span>Chats</button>
+<button data-page="calls" onclick="showPage('calls')"><span>☎</span>Calls</button>
+<button data-page="contacts" onclick="showPage('contacts')"><span>♙</span>Contacts</button>
+<button data-page="profile" onclick="showPage('profile')"><span>⚙</span>Profile</button>
+</nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let user = null;
+let contacts = [
+{id:1,name:'James',phone:'+256700123456',messages:[]},
+{id:2,name:'Sarah',phone:'+256750123456',messages:[]},
+{id:3,name:'Michael',phone:'+256780123456',messages:[]}
+];
+let currentChat = null;
+
+function notify(text){
+const t=document.getElementById('toast');
+t.textContent=text;
+t.style.display='block';
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>t.style.display='none',2500);
+}
+
+function register(){
+const name=document.getElementById('name').value.trim();
+const phone=document.getElementById('phone').value.trim();
+if(!name||!phone){notify('Enter your name and phone number.');return;}
+if(phone.replace(/\D/g,'').length<7){notify('Enter a valid phone number.');return;}
+user={name,phone};
+document.getElementById('register-form').classList.add('hidden');
+document.getElementById('verify-form').classList.remove('hidden');
+}
+
+function backRegister(){
+document.getElementById('verify-form').classList.add('hidden');
+document.getElementById('register-form').classList.remove('hidden');
+}
+
+function verify(){
+notify('SMS verification is not connected yet.');
+}
+
+function openDemo(){
+document.getElementById('auth').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+}
+
+function showPage(page){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(page+'-page').classList.remove('hidden');
+document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+if(page==='chats')renderChats();
+if(page==='contacts')renderContacts();
+if(page==='profile')renderProfile();
+}
+
+function renderProfile(){
+document.getElementById('side-name').textContent=user.name;
+document.getElementById('side-avatar').textContent=user.name[0].toUpperCase();
+document.getElementById('profile-name').textContent=user.name;
+document.getElementById('profile-phone').textContent=user.phone;
+document.getElementById('profile-avatar').textContent=user.name[0].toUpperCase();
+}
+
+function renderChats(){
+const list=document.getElementById('chat-list');
+const search=(document.getElementById('search').value||'').toLowerCase();
+const filtered=contacts.filter(c=>c.name.toLowerCase().includes(search)||c.phone.includes(search));
+list.innerHTML='';
+if(!filtered.length){list.innerHTML='<div class="empty">No conversations found.</div>';return;}
+filtered.forEach(c=>{
+const last=c.messages[c.messages.length-1];
+const item=document.createElement('div');
+item.className='chat-item';
+item.innerHTML=`<div class="avatar">${escapeHTML(c.name[0].toUpperCase())}</div><div class="chat-info"><div class="chat-name">${escapeHTML(c.name)}</div><div class="chat-message">${last?escapeHTML(last.text):'Start a conversation'}</div></div><div class="time">${last?'Now':''}</div>`;
+item.onclick=()=>openChat(c.id);
+list.appendChild(item);
+});
+}
+
+function renderContacts(){
+const list=document.getElementById('contact-list');
+const search=(document.getElementById('contact-search').value||'').toLowerCase();
+list.innerHTML='';
+contacts.filter(c=>c.name.toLowerCase().includes(search)||c.phone.includes(search)).forEach(c=>{
+const item=document.createElement('div');
+item.className='chat-item';
+item.innerHTML=`<div class="avatar">${escapeHTML(c.name[0].toUpperCase())}</div><div class="chat-info"><div class="chat-name">${escapeHTML(c.name)}</div><div class="chat-message">${escapeHTML(c.phone)}</div></div>`;
+item.onclick=()=>openChat(c.id);
+list.appendChild(item);
+});
+}
+
+function addContact(){
+const name=prompt('Enter contact name:');
+if(!name||!name.trim())return;
+const phone=prompt('Enter personal phone number:');
+if(!phone||!phone.trim())return;
+contacts.push({id:Date.now(),name:name.trim(),phone:phone.trim(),messages:[]});
+renderContacts();
+notify('Contact added.');
+}
+
+function openChat(id){
+currentChat=contacts.find(c=>c.id===id);
+if(!currentChat)return;
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById('conversation-page').classList.remove('hidden');
+document.getElementById('chat-name').textContent=currentChat.name;
+document.getElementById('chat-phone').textContent=currentChat.phone;
+document.getElementById('chat-avatar').textContent=currentChat.name[0].toUpperCase();
+renderMessages();
+}
+
+function renderMessages(){
+const box=document.getElementById('messages');
+box.innerHTML='';
+currentChat.messages.forEach(m=>{
+const bubble=document.createElement('div');
+bubble.className='bubble mine';
+bubble.textContent=m.text;
+box.appendChild(bubble);
+});
+box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+const input=document.getElementById('message-input');
+const text=input.value.trim();
+if(!text||!currentChat)return;
+currentChat.messages.push({text,createdAt:Date.now()});
+input.value='';
+renderMessages();
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[char]));
+}
+
+function logout(){
+user=null;
+document.getElementById('app').classList.add('hidden');
+document.getElementById('auth').classList.remove('hidden');
+document.getElementById('verify-form').classList.add('hidden');
+document.getElementById('register-form').classList.remove('hidden');
+document.getElementById('name').value='';
+document.getElementById('phone').value='';
+notify('Logged out.');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+document.querySelector('#verify-form .primary').onclick=()=>{
+notify('Connect an SMS verification provider to activate accounts.');
+};
+});
+</script>
+</body>
+</html>
